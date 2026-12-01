@@ -17,8 +17,8 @@
   --bg:#000;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:"Zen Kaku Gothic New","Noto Sans SC","Noto Sans KR","PingFang SC","Malgun Gothic",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
-#app{position:relative;width:100%;height:100%}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:"Zen Kaku Gothic New","Noto Sans SC","Noto Sans KR","PingFang SC","Malgun Gothic",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+#app{position:relative;width:100%;height:100%;overscroll-behavior:none}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 canvas:active{cursor:grabbing}
 
@@ -162,31 +162,90 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #app.photo #pho{display:flex}
 #app.photo .panel,#app.photo #langs,#app.photo #hint,#app.photo #prompt,#app.photo #prog,#app.photo #toast,#app.photo #compass,#app.photo #touchUI{display:none!important}
 
-/* Mobile / Virtual Touch Controls */
-#touchUI{position:absolute;inset:0;pointer-events:none;display:none;z-index:4}
+/* Mobile / PAD Virtual Touch Controls */
+#touchUI{position:absolute;inset:0;pointer-events:none;display:none;z-index:4;-webkit-touch-callout:none;overscroll-behavior:none}
 #touchUI.on{display:block}
-#joyBase{
-  position:absolute;left:calc(22px + env(safe-area-inset-left,0px));bottom:calc(52px + env(safe-area-inset-bottom,0px));width:116px;height:116px;border-radius:50%;
-  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.26);
+#joyZone{
+  position:absolute;left:0;bottom:0;width:38vw;max-width:340px;min-width:170px;
+  height:44vh;max-height:320px;min-height:170px;
   pointer-events:auto;touch-action:none
 }
-#joyKnob{
-  position:absolute;left:50%;top:50%;width:46px;height:46px;border-radius:50%;
-  transform:translate(-50%,-50%);background:rgba(238,240,255,.45);border:1px solid rgba(255,255,255,.7);
+#joyBase{
+  position:absolute;left:calc(28px + env(safe-area-inset-left,0px));bottom:calc(56px + env(safe-area-inset-bottom,0px));
+  width:144px;height:144px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.04) 0%,rgba(255,255,255,.12) 100%);
+  border:1.5px solid rgba(255,255,255,.26);opacity:.72;
+  transition:opacity .18s,border-color .18s,box-shadow .18s;
   pointer-events:none
 }
+#joyBase::after{
+  content:"";position:absolute;inset:24px;border-radius:50%;
+  border:1px dashed rgba(255,255,255,.16);pointer-events:none
+}
+#joyBase.active{opacity:1;border-color:rgba(242,184,102,.55);box-shadow:0 0 22px rgba(242,184,102,.18)}
+.joy-arc{
+  position:absolute;inset:-3px;border-radius:50%;pointer-events:none;opacity:0;
+  border:3px solid transparent;border-right-color:rgba(242,184,102,.88);
+  transition:opacity .12s
+}
+#joyKnob{
+  position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;
+  transform:translate(-50%,-50%);
+  background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.85),rgba(218,224,250,.48));
+  border:1.5px solid rgba(255,255,255,.85);box-shadow:0 4px 14px rgba(0,0,0,.35);
+  pointer-events:none
+}
+
 #touchBtns{
-  position:absolute;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(52px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(2,58px);gap:10px;
-  pointer-events:auto
+  position:absolute;right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(48px + env(safe-area-inset-bottom,0px));
+  width:220px;height:214px;pointer-events:none
 }
 #touchBtns button{
-  width:58px;height:58px;border-radius:50%;font:inherit;font-size:12px;color:var(--fg);
-  background:var(--hud-hi);border:1px solid rgba(255,255,255,.32);cursor:pointer;
+  position:absolute;border-radius:50%;font:inherit;color:var(--fg);padding:0;
+  background:var(--hud-hi);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  border:1.5px solid rgba(255,255,255,.3);cursor:pointer;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
-  touch-action:manipulation
+  touch-action:none;pointer-events:auto;
+  transition:transform .12s,background .18s,border-color .18s,opacity .18s,box-shadow .18s
 }
+#touchBtns button:active{transform:scale(.93);background:var(--fg);color:#14162a}
 #touchBtns button.hidden{display:none}
-#touchBtns button:active{background:var(--fg);color:#14162a}
+
+/* Primary action button (E) */
+#tAct{width:78px;height:78px;right:4px;bottom:4px;font-size:11px}
+#tAct span{font-size:18px;font-weight:500;line-height:1.05}
+#tAct small{max-width:66px;font-size:10px;line-height:1.1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.92}
+#tAct.ready{border-color:var(--acc);background:rgba(242,184,102,.22);box-shadow:0 0 18px rgba(242,184,102,.38)}
+#tAct.busy{border-color:rgba(242,184,102,.7);background:rgba(242,184,102,.3)}
+.act-ring{position:absolute;inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px);transform:rotate(-90deg);pointer-events:none}
+.act-ring circle{fill:none;stroke-width:3.5}
+.act-ring .ring-bg{stroke:rgba(255,255,255,.08)}
+.act-ring .ring-fg{stroke:var(--acc);stroke-linecap:round;stroke-dasharray:226.2;stroke-dashoffset:226.2;transition:stroke-dashoffset .06s linear}
+
+/* High-frequency jump & hop/descend buttons */
+#tJump,#tShift{width:60px;height:60px;font-size:11px}
+#tJump span,#tShift span{font-size:16px;line-height:1}
+#tJump small,#tShift small{font-size:10px;line-height:1.1}
+#tJump{right:14px;bottom:96px}
+#tShift{right:96px;bottom:18px}
+#tShift.active{border-color:var(--acc);background:rgba(242,184,102,.28);box-shadow:0 0 14px rgba(242,184,102,.35);color:#fff6e5}
+
+/* Auxiliary buttons (eat, lamp, EVA return) */
+#tEat,#tLamp,#tRet{width:48px;height:48px;font-size:10px}
+#tEat span,#tLamp span,#tRet span{font-size:15px;line-height:1}
+#tEat small,#tLamp small,#tRet small{font-size:9px;line-height:1}
+#tEat{right:92px;bottom:96px}
+#tLamp{right:54px;bottom:160px}
+#tRet{right:166px;bottom:24px;border-color:rgba(127,200,248,.55)}
+#tLamp.active{border-color:var(--acc);background:rgba(242,184,102,.28);box-shadow:0 0 12px rgba(242,184,102,.35)}
+#tEat.dim{opacity:.5}
+@keyframes eatWarn{0%,100%{box-shadow:0 0 0 rgba(255,107,107,0)}50%{box-shadow:0 0 14px rgba(255,107,107,.8)}}
+#tEat.warn{border-color:var(--danger);animation:eatWarn 1.2s infinite}
+.t-badge{
+  position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 4px;
+  border-radius:999px;background:var(--acc);color:#14162a;font-style:normal;font-size:10px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;border:1.5px solid #14162a;pointer-events:none
+}
 
 @media (max-width:860px){
   #compass{display:none}
@@ -194,6 +253,10 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (max-width:720px){
   .panel{width:215px;padding:10px 12px}
   #langs{max-width:calc(100% - 235px)}
+  #joyBase{width:116px;height:116px;left:calc(18px + env(safe-area-inset-left,0px));bottom:calc(46px + env(safe-area-inset-bottom,0px))}
+  #joyBase::after{inset:19px}
+  #joyKnob{width:44px;height:44px}
+  #touchBtns{transform:scale(.84);transform-origin:right bottom;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(42px + env(safe-area-inset-bottom,0px))}
 }
 </style>
 </head>
@@ -271,13 +334,21 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 
   <!-- Virtual Touch Controls -->
   <div id="touchUI">
-    <div id="joyBase"><div id="joyKnob"></div></div>
+    <div id="joyZone">
+      <div id="joyBase">
+        <div class="joy-arc" id="joyArc"></div>
+        <div id="joyKnob"></div>
+      </div>
+    </div>
     <div id="touchBtns">
-      <button id="tAct" type="button"><span>E</span><small data-i="tUse"></small></button>
+      <button id="tAct" type="button">
+        <svg class="act-ring" viewBox="0 0 80 80" aria-hidden="true"><circle class="ring-bg" cx="40" cy="40" r="36"/><circle class="ring-fg" id="tActRing" cx="40" cy="40" r="36"/></svg>
+        <span>E</span><small id="tActLbl" data-i="tUse"></small>
+      </button>
       <button id="tJump" type="button"><span>▲</span><small id="tJumpLbl" data-i="tJump"></small></button>
-      <button id="tShift" type="button"><span>⚡</span><small id="tShiftLbl" data-i="tHop"></small></button>
-      <button id="tEat" type="button"><span>🥔</span><small data-i="tEat"></small></button>
-      <button id="tLamp" type="button"><span>🔦</span><small data-i="tLamp"></small></button>
+      <button id="tShift" type="button" aria-pressed="false"><span>⚡</span><small id="tShiftLbl" data-i="tHop"></small></button>
+      <button id="tEat" type="button"><span>🥔</span><small data-i="tEat"></small><i class="t-badge" id="tEatBadge">2</i></button>
+      <button id="tLamp" type="button" aria-pressed="false"><span>🔦</span><small data-i="tLamp"></small></button>
       <button id="tRet" type="button" class="hidden"><span>R</span><small data-i="tRet"></small></button>
     </div>
   </div>
@@ -373,6 +444,8 @@ const T = {
     invPot:"Potatoes", invIce:"Ice samples", invPart:"Spare parts", invCrop:"Greenhouse crop & moisture",
     cropDry:"Dry · Paused", cropNoPw:"Low power · Paused",
     tUse:"Use", tJump:"Jump", tHop:"Hop", tUp:"Up", tDown:"Down", tEat:"Eat", tLamp:"Lamp", tRet:"Return",
+    hintTouch:"Left stick move & turn · Drag to look · Pinch zoom · Right buttons act/jump",
+    evaTouch:"Left stick thrust & turn · Drag to look · ▲ up · ▼ down · E repair · R return",
     dl:"Download PNG",
     tipLang:"Language", tipMode:"Difficulty mode", tipLamp:"Headlamp (L)", tipMute:"Sound (M)",
     tipQual:"Graphics quality", tipTouch:"Touch controls", tipPause:"Pause (Esc)", tipPhoto:"Photo mode (P)"
@@ -411,6 +484,8 @@ const T = {
     invPot:"じゃがいも", invIce:"氷サンプル", invPart:"予備パーツ", invCrop:"温室の作物と水分",
     cropDry:"水不足・停止中", cropNoPw:"電力不足・停止中",
     tUse:"操作", tJump:"跳躍", tHop:"ホップ", tUp:"上昇", tDown:"下降", tEat:"食事", tLamp:"ライト", tRet:"帰還",
+    hintTouch:"左スティック移動・旋回 · ドラッグ視点 · ピンチ拡大縮小 · 右ボタン操作",
+    evaTouch:"左スティック推進・旋回 · ドラッグ視点 · ▲上昇 · ▼下降 · E修理 · R帰還",
     dl:"画像を保存",
     tipLang:"言語", tipMode:"難易度モード", tipLamp:"ヘッドライト (L)", tipMute:"音声切替 (M)",
     tipQual:"画質設定", tipTouch:"タッチ操作", tipPause:"一時停止 (Esc)", tipPhoto:"写真モード (P)"
@@ -449,6 +524,8 @@ const T = {
     invPot:"감자", invIce:"얼음 샘플", invPart:"예비 부품", invCrop:"온실 작물 및 수분",
     cropDry:"수분 부족·중단", cropNoPw:"전력 부족·중단",
     tUse:"사용", tJump:"점프", tHop:"홉", tUp:"상승", tDown:"하강", tEat:"먹기", tLamp:"램프", tRet:"귀환",
+    hintTouch:"왼쪽 스틱 이동·회전 · 드래그 시점 · 두 손가락 확대/축소 · 오른쪽 버튼 조작",
+    evaTouch:"왼쪽 스틱 추진·회전 · 드래그 시점 · ▲ 상승 · ▼ 하강 · E 수리 · R 귀환",
     dl:"PNG 다운로드",
     tipLang:"언어", tipMode:"난이도 모드", tipLamp:"헤드램프 (L)", tipMute:"소리 (M)",
     tipQual:"그래픽 품질", tipTouch:"터치 조작", tipPause:"일시정지 (Esc)", tipPhoto:"사진 모드 (P)"
@@ -487,6 +564,8 @@ const T = {
     invPot:"土豆", invIce:"冰样", invPart:"备用零件", invCrop:"温室作物与湿度",
     cropDry:"缺水暂停", cropNoPw:"电力不足暂停",
     tUse:"互动", tJump:"跳跃", tHop:"跳步", tUp:"上升", tDown:"下降", tEat:"吃土豆", tLamp:"头灯", tRet:"返月",
+    hintTouch:"左摇杆 行走/转向 · 滑屏 转视角 · 双指 缩放 · 右下角 互动/跳跃/跳步",
+    evaTouch:"左摇杆 推进/转向 · 滑屏 转视角 · ▲ 上升 · ▼ 下降 · E 维修 · R 返月",
     dl:"下载 PNG",
     tipLang:"语言", tipMode:"难度模式", tipLamp:"头灯 (L)", tipMute:"音效开关 (M)",
     tipQual:"画质切换", tipTouch:"触屏按键", tipPause:"暂停 (Esc)", tipPhoto:"拍照模式 (P)"
@@ -1412,6 +1491,7 @@ function reset(){
   P.g = true; P.ph = 0; P.dist = 0; P.side = 1;
   yaw = -.60; pitch = .12; zoom = 7.5;
   frozen = false; act = null; ea = null; eW = false; fW = false; sunT = 0;
+  touchHop = false; keys.ShiftLeft = false; resetJoyVisual();
   fpI = 0; fps.count = 0; fps.instanceMatrix.needsUpdate = true;
   dlife.fill(0); dpos.fill(-999); dg.attributes.position.needsUpdate = true;
   glife.fill(0); gpos.fill(-999); gg.attributes.position.needsUpdate = true;
@@ -1419,14 +1499,16 @@ function reset(){
   $("toast").classList.remove("on");
   $("prompt").textContent = ""; $("prog").className = "";
   applyFix(); applyCommsDish(); updateSun(0); syncSceneVis();
-  renderUI(); save();
+  renderUI(); updateTouchButtons(null, 0); save();
 }
 function down(){
   if(frozen || transitioning) return;
   clearTimers();
   if(photo) setPhoto(false);
   frozen = true; act = null; ea = null;
+  touchHop = false; resetJoyVisual();
   for(const k in keys) keys[k] = false;
+  syncTouchLabels(); updateTouchButtons(null, 0);
   const o = $("ov"); o.className = "on";
   o.innerHTML = '<div>' + T[L][hard ? 'dead' : 'faint'] + '</div>' + (hard ? '<button id="rs" type="button">' + T[L].restart + '</button>' : '');
   if(hard) $("rs").onclick = reset;
@@ -1483,9 +1565,9 @@ function startReturnTransition(){
 function enterEVAImmediate(){
   inv.ev = inv.ev || [0,0,0];
   eva = true; act = null; ea = null; evaReturnLeft = 0; mark(9);
+  touchHop = false; keys.ShiftLeft = false;
   Ev.p.set(O.x + 2, O.y - 3, O.z + 14); Ev.v.set(0,0,0); o2 = 100;
-  sunDir.set(-.75, .45, .45).normalize(); placeSun(); applyFix(); syncSceneVis(); syncTouchLabels();
-  $("hint").textContent = T[L].eva; $("pauseHint").textContent = T[L].eva;
+  sunDir.set(-.75, .45, .45).normalize(); placeSun(); applyFix(); syncSceneVis(); syncTouchLabels(); syncHintText(); updateTouchButtons(null, 0);
   $("prompt").textContent = ""; $("prog").className = "";
   $("compass").classList.add("hidden");
   legL.rotation.x = -.45; legR.rotation.x = -.2; legL.knee.rotation.x = .7; legR.knee.rotation.x = .5;
@@ -1493,9 +1575,9 @@ function enterEVAImmediate(){
   armL.elbow.rotation.x = armR.elbow.rotation.x = -.4;
 }
 function exitEVAImmediate(){
-  eva = false; ea = null; evaReturnLeft = 0; updateSun(0); syncSceneVis(); syncTouchLabels();
+  eva = false; ea = null; evaReturnLeft = 0; updateSun(0); syncSceneVis();
+  touchHop = false; keys.ShiftLeft = false; syncTouchLabels(); syncHintText(); updateTouchButtons(null, 0);
   pitch = Math.max(minPitch(), pitch);
-  $("hint").textContent = T[L].hint; $("pauseHint").textContent = T[L].hint;
   $("prompt").textContent = ""; $("prog").className = "";
   $("compass").classList.remove("hidden");
   P.v.set(0,0,0); P.p.y = H(P.p.x, P.p.z); P.g = true; body.rotation.x = 0;
@@ -1507,6 +1589,8 @@ function exitEVAImmediate(){
    ============================================================================ */
 let Q = 0; try{ const sq = +(localStorage.getItem('qmb-q') || 0); Q = (sq === 0 || sq === 1 || sq === 2) ? sq : 0; }catch(e){}
 let photo = false, shotReq = false, sure = false, usePointerLock = false, touchOn = false;
+let touchHop = false, touchManualOff = false, lookHoldT = 0;
+let uiActKey = null, uiActProg = 0;
 try{ const s = JSON.parse(localStorage.getItem('qmb-set') || 'null'); if(s && typeof s.pl === 'boolean') usePointerLock = s.pl; }catch(e){}
 
 // Compact language dropdown (prevents top bar from overlapping center compass)
@@ -1542,6 +1626,7 @@ function toggleLamp(){
   headlamp.intensity = lampOn ? 3.8 : 0;
   lampBulbMat.emissiveIntensity = lampOn ? 2.5 : 0;
   lb.setAttribute("aria-pressed", String(lampOn));
+  updateTouchButtons();
   sfx('click');
 }
 lb.onclick = toggleLamp; lb.setAttribute("aria-pressed", "false");
@@ -1567,13 +1652,28 @@ qb.onclick = () => setQ((Q + 1) % 3);
 $("langs").appendChild(qb);
 
 const tb = document.createElement("button"); tb.type = "button"; tb.textContent = "📱";
-function setTouch(on){
-  touchOn = on;
-  $("touchUI").classList.toggle("on", on);
-  tb.setAttribute("aria-pressed", String(on));
-  syncTouchLabels();
+function syncHintText(){
+  const key = eva ? (touchOn ? "evaTouch" : "eva") : (touchOn ? "hintTouch" : "hint");
+  $("hint").textContent = T[L][key];
+  $("pauseHint").textContent = T[L][key];
 }
-tb.onclick = () => setTouch(!touchOn);
+function setTouch(on, persist){
+  touchOn = !!on;
+  $("touchUI").classList.toggle("on", touchOn);
+  tb.setAttribute("aria-pressed", String(touchOn));
+  if(!touchOn){
+    touchHop = false; keys.ShiftLeft = false;
+    resetJoyVisual();
+  }
+  if(persist){
+    touchManualOff = !touchOn;
+    try{ localStorage.setItem('qmb-touch', touchOn ? '1' : '0'); }catch(e){}
+  }
+  syncTouchLabels();
+  syncHintText();
+  updateTouchButtons();
+}
+tb.onclick = () => setTouch(!touchOn, true);
 $("langs").appendChild(tb);
 
 const pb = document.createElement("button"); pb.type = "button"; pb.textContent = "⏸"; pb.onclick = () => setPause(true); $("langs").appendChild(pb);
@@ -1584,6 +1684,36 @@ function syncTouchLabels(){
   $("tShiftLbl").textContent = T[L][eva ? "tDown" : "tHop"];
   $("tShift").firstElementChild.textContent = eva ? "▼" : "⚡";
   $("tRet").classList.toggle("hidden", !eva);
+  const shiftAct = eva ? !!keys.ShiftLeft : touchHop;
+  $("tShift").classList.toggle("active", shiftAct);
+  $("tShift").setAttribute("aria-pressed", String(shiftAct));
+  $("tLamp").classList.toggle("active", lampOn);
+  $("tLamp").setAttribute("aria-pressed", String(lampOn));
+}
+
+function updateTouchButtons(actionKey, progress01){
+  if(actionKey !== undefined){ uiActKey = actionKey; uiActProg = progress01 || 0; }
+  if(!touchOn) return;
+  const actEl = $("tAct"), lbl = $("tActLbl"), ring = $("tActRing");
+  const ready = !!uiActKey && !frozen && !transitioning;
+  const busy = ready && uiActProg > 0;
+  actEl.classList.toggle("ready", ready);
+  actEl.classList.toggle("busy", busy);
+  lbl.textContent = uiActKey ? T[L][uiActKey] : T[L].tUse;
+  const p = busy ? Math.max(0, Math.min(1, uiActProg)) : 0;
+  ring.style.strokeDashoffset = (226.2 * (1 - p)).toFixed(1);
+
+  const eatEl = $("tEat"), badge = $("tEatBadge");
+  const canEat = inv.pot > 0 && !(inv.pot === 1 && crop.st === 0);
+  badge.textContent = inv.pot;
+  eatEl.classList.toggle("dim", !canEat);
+  eatEl.classList.toggle("warn", hg < 35 && canEat);
+
+  $("tLamp").classList.toggle("active", lampOn);
+  $("tLamp").setAttribute("aria-pressed", String(lampOn));
+  const shiftAct = eva ? !!keys.ShiftLeft : touchHop;
+  $("tShift").classList.toggle("active", shiftAct);
+  $("tShift").setAttribute("aria-pressed", String(shiftAct));
 }
 
 function renderUI(){
@@ -1593,8 +1723,7 @@ function renderUI(){
     const key = e.dataset.i;
     if(T[L][key] !== undefined) e.textContent = T[L][key];
   });
-  // Preserve EVA hint when switching language in orbital mode
-  if(eva){ $("hint").textContent = T[L].eva; $("pauseHint").textContent = T[L].eva; }
+  syncHintText();
   $("tasks").innerHTML = T[L].tasks.map((t,i) => '<li class="' + (done[i] ? "ok" : "") + '">' + (done[i] ? "✓ " : "○ ") + t + "</li>").join("");
   syncTaskToggleUI();
   syncTouchLabels();
@@ -1623,6 +1752,7 @@ function updateHudBars(){
     else if(pw <= 8) cropWarn = `<span class="inv-warn">⚠ ${T[L].cropNoPw}</span>`;
   }
   $("invCrop").innerHTML = `<span class="inv-item" title="${T[L].invCrop}">🌱 ${crop.st}/4 (💧 ${Math.round(crop.m)}%)</span>${cropWarn}`;
+  updateTouchButtons();
 }
 
 // Compass Landmarks & Right-Handed Cardinal Directions
@@ -1682,8 +1812,9 @@ function setPause(p){
   sure = false; $("pX").textContent = T[L].pReset;
   if(p){
     for(const k in keys) keys[k] = false;
-    dragPid = -1; joyX = 0; joyY = 0;
-    $("joyKnob").style.transform = "translate(-50%,-50%)";
+    dragPid = -1; cPtrs.clear(); pinchDist = 0;
+    resetJoyVisual();
+    syncTouchLabels();
     if(document.pointerLockElement) document.exitPointerLock();
     if(AC && AC.state === 'running') AC.suspend().catch(() => {});
   }else{
@@ -1723,10 +1854,17 @@ $("shotX").onclick = closeShot;
 const _rr = renderer.render.bind(renderer);
 renderer.render = function(s,c){ _rr(s,c); if(shotReq){ shotReq = false; grab(); } };
 
-// Inputs, Pointer Lock & Multi-Touch Safe Drag
+// Inputs, Pointer Lock, Multi-Touch Look & Pinch-to-Zoom
 const keys = {}, alias = { ArrowUp:"KeyW", ArrowDown:"KeyS", ArrowLeft:"KeyA", ArrowRight:"KeyD" };
 let yaw = -.60, pitch = .12, zoom = 7.5, dragPid = -1, lx = 0, ly = 0;
 let joyX = 0, joyY = 0;
+const cPtrs = new Map();
+let pinchDist = 0;
+function getPinchDist(){
+  const it = cPtrs.values();
+  const a = it.next().value, b = it.next().value;
+  return (a && b) ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+}
 
 addEventListener("keydown", e => {
   const k = alias[e.code] || e.code;
@@ -1745,21 +1883,39 @@ addEventListener("keydown", e => {
 addEventListener("keyup", e => { keys[alias[e.code] || e.code] = false; });
 addEventListener("blur", () => {
   for(const k in keys) keys[k] = false;
-  dragPid = -1; joyX = 0; joyY = 0;
-  $("joyKnob").style.transform = "translate(-50%,-50%)";
+  dragPid = -1; cPtrs.clear(); pinchDist = 0;
+  resetJoyVisual();
+  syncTouchLabels();
 });
 
 canvas.addEventListener("pointerdown", e => {
   closeLangMenu();
+  if(e.pointerType === "touch" && !touchOn && !touchManualOff) setTouch(true, false);
   if(usePointerLock && !paused && e.pointerType === "mouse"){
     if(document.pointerLockElement !== canvas) canvas.requestPointerLock();
     return;
   }
-  if(dragPid !== -1) return;
-  dragPid = e.pointerId; lx = e.clientX; ly = e.clientY;
+  cPtrs.set(e.pointerId, { x:e.clientX, y:e.clientY });
   try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
+  if(cPtrs.size === 1){
+    dragPid = e.pointerId; lx = e.clientX; ly = e.clientY;
+  }else if(cPtrs.size >= 2){
+    dragPid = -1;
+    pinchDist = getPinchDist();
+  }
 });
-const endDrag = e => { if(e.pointerId === dragPid) dragPid = -1; };
+const endDrag = e => {
+  cPtrs.delete(e.pointerId);
+  if(e.pointerId === dragPid) dragPid = -1;
+  if(cPtrs.size === 1){
+    const [pid, pt] = cPtrs.entries().next().value;
+    dragPid = pid; lx = pt.x; ly = pt.y; pinchDist = 0;
+  }else if(cPtrs.size < 2){
+    pinchDist = 0;
+  }else{
+    pinchDist = getPinchDist();
+  }
+};
 canvas.addEventListener("pointerup", endDrag);
 canvas.addEventListener("pointercancel", endDrag);
 addEventListener("pointermove", e => {
@@ -1768,53 +1924,130 @@ addEventListener("pointermove", e => {
     pitch = Math.max(minPitch(), Math.min(1.25, pitch + e.movementY * .0035 * sens));
     return;
   }
+  if(cPtrs.has(e.pointerId)){
+    cPtrs.set(e.pointerId, { x:e.clientX, y:e.clientY });
+    if(cPtrs.size >= 2){
+      const nd = getPinchDist();
+      if(pinchDist > 0 && nd > 0){
+        zoom = Math.max(3, Math.min(photo ? 40 : 16, zoom - (nd - pinchDist) * .03));
+      }
+      pinchDist = nd;
+      lookHoldT = .6;
+      return;
+    }
+  }
   if(e.pointerId !== dragPid) return;
   yaw += (e.clientX - lx) * .005 * sens;
   pitch = Math.max(minPitch(), Math.min(1.25, pitch + (e.clientY - ly) * .005 * sens));
   lx = e.clientX; ly = e.clientY;
+  lookHoldT = .6;
 });
 canvas.addEventListener("wheel", e => {
   e.preventDefault();
   zoom = Math.max(3, Math.min(photo ? 40 : 16, zoom + e.deltaY * .01));
 }, { passive:false });
+$("touchUI").addEventListener("contextmenu", e => e.preventDefault());
+canvas.addEventListener("contextmenu", e => { if(touchOn) e.preventDefault(); });
 
-// Touch Joystick & Buttons
+// PAD Dynamic Left Joystick & Thumb-Arc Buttons
+const jz = $("joyZone"), jb = $("joyBase"), jk = $("joyKnob"), ja = $("joyArc");
+let jPid = -1, jCx = 0, jCy = 0, jMaxR = 48;
+function resetJoyVisual(){
+  jPid = -1; joyX = 0; joyY = 0;
+  jb.classList.remove("active");
+  jb.style.left = ""; jb.style.top = ""; jb.style.bottom = "";
+  jk.style.transform = "translate(-50%,-50%)";
+  ja.style.opacity = "0";
+}
 {
-  const jb = $("joyBase"), jk = $("joyKnob");
-  let jPid = -1, cx = 0, cy = 0;
-  jb.addEventListener("pointerdown", e => {
-    e.stopPropagation(); jPid = e.pointerId;
-    const r = jb.getBoundingClientRect(); cx = r.left + r.width/2; cy = r.top + r.height/2;
-    jb.setPointerCapture(e.pointerId);
+  jz.addEventListener("pointerdown", e => {
+    e.stopPropagation(); e.preventDefault();
+    if(jPid !== -1) return;
+    jPid = e.pointerId;
+    const zr = jz.getBoundingClientRect();
+    const bw = jb.offsetWidth || (innerWidth <= 720 ? 116 : 144);
+    const bh = jb.offsetHeight || bw;
+    const halfW = bw / 2, halfH = bh / 2;
+    jMaxR = Math.max(34, halfW - 22);
+    const pad = 8;
+    const minX = halfW + pad, maxX = Math.max(minX, zr.width - halfW - pad);
+    const minY = halfH + pad, maxY = Math.max(minY, zr.height - halfH - pad);
+    const lx2 = Math.max(minX, Math.min(maxX, e.clientX - zr.left));
+    const ly2 = Math.max(minY, Math.min(maxY, e.clientY - zr.top));
+    jb.style.left = (lx2 - halfW) + "px";
+    jb.style.top = (ly2 - halfH) + "px";
+    jb.style.bottom = "auto";
+    jb.classList.add("active");
+    jCx = zr.left + lx2;
+    jCy = zr.top + ly2;
+    try{ jz.setPointerCapture(e.pointerId); }catch(err){}
   });
-  jb.addEventListener("pointermove", e => {
+  jz.addEventListener("pointermove", e => {
     if(e.pointerId !== jPid) return;
-    const dx = e.clientX - cx, dy = e.clientY - cy, maxR = 42, d = Math.hypot(dx, dy);
-    const clD = Math.min(d, maxR), ang = Math.atan2(dy, dx);
+    const dx = e.clientX - jCx, dy = e.clientY - jCy, d = Math.hypot(dx, dy);
+    const clD = Math.min(d, jMaxR), ang = Math.atan2(dy, dx);
     const nx = Math.cos(ang)*clD, ny = Math.sin(ang)*clD;
     jk.style.transform = `translate(calc(-50% + ${nx}px), calc(-50% + ${ny}px))`;
-    joyX = nx / maxR; joyY = -ny / maxR;
+    const normD = clD / jMaxR;
+    if(normD <= .12){
+      joyX = 0; joyY = 0; ja.style.opacity = "0";
+    }else{
+      const mag = (normD - .12) / .88;
+      joyX = Math.cos(ang) * mag;
+      joyY = -Math.sin(ang) * mag;
+      ja.style.transform = `rotate(${(ang * 180 / Math.PI).toFixed(1)}deg)`;
+      ja.style.opacity = String(Math.min(1, .3 + mag * .7));
+    }
   });
-  const endJoy = e => {
-    if(e.pointerId !== jPid) return;
-    jPid = -1; joyX = 0; joyY = 0; jk.style.transform = "translate(-50%,-50%)";
-  };
-  jb.addEventListener("pointerup", endJoy); jb.addEventListener("pointercancel", endJoy);
+  const endJoy = e => { if(e.pointerId === jPid) resetJoyVisual(); };
+  jz.addEventListener("pointerup", endJoy); jz.addEventListener("pointercancel", endJoy);
 
   const bindHold = (id, code) => {
     const el = $(id);
-    el.addEventListener("pointerdown", e => { e.stopPropagation(); keys[code] = true; });
+    el.addEventListener("pointerdown", e => { e.stopPropagation(); e.preventDefault(); keys[code] = true; });
     const up = e => { e.stopPropagation(); keys[code] = false; };
     el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up); el.addEventListener("pointerleave", up);
   };
   bindHold("tAct", "KeyE");
   bindHold("tJump", "Space");
-  bindHold("tShift", "ShiftLeft");
-  $("tEat").addEventListener("pointerdown", e => { e.stopPropagation(); eatPotato(); });
-  $("tLamp").addEventListener("pointerdown", e => { e.stopPropagation(); toggleLamp(); });
-  $("tRet").addEventListener("pointerdown", e => { e.stopPropagation(); if(eva && !paused && !frozen && !transitioning) startReturnTransition(); });
 
-  if('ontouchstart' in window && innerWidth < 900) setTouch(true);
+  const shEl = $("tShift");
+  shEl.addEventListener("pointerdown", e => {
+    e.stopPropagation(); e.preventDefault();
+    if(eva){
+      keys.ShiftLeft = true;
+      shEl.classList.add("active");
+      shEl.setAttribute("aria-pressed", "true");
+    }else if(!paused && !frozen && !transitioning){
+      touchHop = !touchHop;
+      shEl.classList.toggle("active", touchHop);
+      shEl.setAttribute("aria-pressed", String(touchHop));
+      sfx('click');
+    }
+  });
+  const shUp = e => {
+    e.stopPropagation();
+    if(eva){
+      keys.ShiftLeft = false;
+      shEl.classList.remove("active");
+      shEl.setAttribute("aria-pressed", "false");
+    }
+  };
+  shEl.addEventListener("pointerup", shUp);
+  shEl.addEventListener("pointercancel", shUp);
+  shEl.addEventListener("pointerleave", shUp);
+
+  $("tEat").addEventListener("pointerdown", e => { e.stopPropagation(); e.preventDefault(); eatPotato(); updateHudBars(); });
+  $("tLamp").addEventListener("pointerdown", e => { e.stopPropagation(); e.preventDefault(); toggleLamp(); });
+  $("tRet").addEventListener("pointerdown", e => { e.stopPropagation(); e.preventDefault(); if(eva && !paused && !frozen && !transitioning) startReturnTransition(); });
+
+  let savedTouch = null;
+  try{ savedTouch = localStorage.getItem('qmb-touch'); }catch(e){}
+  const isCoarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  const noFineHover = !(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+  const isTouchDev = isCoarse || (('ontouchstart' in window || (navigator.maxTouchPoints | 0) > 0) && noFineHover);
+  if(savedTouch === '1' || (savedTouch === null && isTouchDev)) setTouch(true, false);
+  else if(savedTouch === '0') touchManualOff = true;
 }
 
 function resize(){
@@ -1928,6 +2161,7 @@ function gameTick(dt, now){
   $("prompt").textContent = promptTxt;
   $("prog").className = act ? "on" : "";
   if(act) $("prog").firstElementChild.style.width = (act.t / act.a.t * 100) + "%";
+  updateTouchButtons(act ? act.a.l : (cur ? cur.a.l : null), act ? act.t / act.a.t : 0);
 
   // Atmospheric first-arrival narrative toasts
   if(!inv.vGh && Math.hypot(P.p.x - GH.x, P.p.z - GH.z) < 15){ inv.vGh = 1; toast('gh'); }
@@ -1945,6 +2179,9 @@ function gameTick(dt, now){
 }
 
 function evaFrame(dt, now){
+  if(touchOn && !frozen && !transitioning && !photo && dragPid === -1 && cPtrs.size < 2 && lookHoldT <= 0 && Math.abs(joyX) > .12){
+    yaw -= joyX * 1.0 * dt;
+  }
   const cp = Math.cos(pitch), fx = -Math.sin(yaw)*cp, fy = -Math.sin(pitch), fz = -Math.cos(yaw)*cp;
   const rx = Math.cos(yaw), rz = -Math.sin(yaw);
   const iz = transitioning ? 0 : ((keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0) + joyY);
@@ -2037,6 +2274,7 @@ function evaFrame(dt, now){
   $("prompt").textContent = near >= 0 && !ea ? '[E] ' + T[L][evT[near].l] : '';
   $("prog").className = ea ? 'on' : '';
   if(ea) $("prog").firstElementChild.style.width = (ea.t / 4 * 100) + '%';
+  updateTouchButtons(ea ? evT[ea.i].l : (near >= 0 ? evT[near].l : null), ea ? ea.t / 4 : 0);
   evM.forEach((m,i) => m.scale.setScalar(inv.ev[i] ? 1 : 1 + .25*Math.sin(now*.006)));
 
   _camTarget.set(Ev.p.x, Ev.p.y + 1, Ev.p.z);
@@ -2068,17 +2306,23 @@ let last = performance.now();
 function frame(now){
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if(paused){ renderer.render(scene, camera); requestAnimationFrame(frame); return; }
+  if(lookHoldT > 0) lookHoldT = Math.max(0, lookHoldT - dt);
   stepTimers(dt);
   audioTick(now);
   updateSun(dt);
   if(eva){ evaFrame(dt, now); renderer.render(scene, camera); requestAnimationFrame(frame); return; }
 
+  if(touchOn && !frozen && !transitioning && !photo && dragPid === -1 && cPtrs.size < 2 && lookHoldT <= 0 && Math.abs(joyX) > .12){
+    const turnWeight = joyY >= -.35 ? 1 : .45;
+    yaw -= joyX * 1.15 * turnWeight * dt;
+  }
   const iz = (frozen || transitioning) ? 0 : ((keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0) + joyY);
   const ix = (frozen || transitioning) ? 0 : ((keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + joyX);
   const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
   let mx = fx*iz + rx*ix, mz = fz*iz + rz*ix;
   const ml = Math.hypot(mx, mz); if(ml > 1){ mx /= ml; mz /= ml; }
-  let sp = (keys.ShiftLeft || keys.ShiftRight) ? 7 : 3.4;
+  const hopping = !!(keys.ShiftLeft || keys.ShiftRight || (touchOn && touchHop));
+  let sp = hopping ? 7 : 3.4;
 
   // Slope physics: uphill slightly slower, downhill slight momentum
   if(P.g && ml > .05){
@@ -2091,7 +2335,7 @@ function frame(now){
 
   if(keys.Space && P.g && !frozen && !transitioning){
     P.v.y = 3.3; P.g = false; hg -= 1.2; sfx('jump'); burst(P.p.x, P.p.y, P.p.z, 26, 2.6);
-  }else if(P.g && ml > .1 && (keys.ShiftLeft || keys.ShiftRight) && !frozen && !transitioning){
+  }else if(P.g && ml > .1 && hopping && !frozen && !transitioning){
     P.v.y = 1.3; P.g = false; hg -= .5; burst(P.p.x, P.p.y, P.p.z, 8, 1.8);
   }
 
